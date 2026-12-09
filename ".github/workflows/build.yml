@@ -3,8 +3,16 @@ name: Build and Release
 on:
   push:
     tags:
+      - 'v*' 
+  workflow_dispatch: 
+
+
+on:
+  push:
+    tags:
       - 'v*' # Запускать сборку, когда ты создаешь тег (например, v1.0)
   workflow_dispatch: # Позволяет запускать сборку вручную кнопкой
+
 
 jobs:
   build:
@@ -14,6 +22,35 @@ jobs:
           - os: windows-latest
             rid: win-x64
             artifact_name: lab1-Windows.exe
+
+            project: UI/UI.csproj 
+          - os: ubuntu-latest
+            rid: linux-x64
+            artifact_name: lab1-Linux
+            project: UI/UI.csproj 
+          - os: macos-latest
+            rid: osx-x64
+            artifact_name: lab1-macOS.zip
+            project: UI/UI.csproj Т
+    runs-on: ${{ matrix.os }}
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '9.0.x' 
+    - name: Restore dependencies
+      run: dotnet restore
+    - name: Build and Publish
+      run: dotnet publish ${{ matrix.project }} -c Release -r ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -o publish_output
+    - name: Rename artifacts (Windows)
+      if: matrix.os == 'windows-latest'
+      run: mv publish_output/*.exe publish_output/${{ matrix.artifact_name }}
+    - name: Zip artifacts (macOS)
+      if: matrix.os == 'macos-latest'
+      run: cd publish_output && zip -r ../${{ matrix.artifact_name }} ./* && cd ..
+
             project: UI/UI.csproj # <--- ПРОВЕРЬ ИМЯ ФАЙЛА ТУТ
           - os: ubuntu-latest
             rid: linux-x64
@@ -48,6 +85,7 @@ jobs:
     - name: Zip artifacts (macOS)
       if: matrix.os == 'macos-latest'
       run: cd publish_output && zip -r ../${{ matrix.artifact_name }} ./* && cd ..
+
 
     - name: Upload Artifact
       uses: actions/upload-artifact@v4
