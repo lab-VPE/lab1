@@ -21,32 +21,24 @@ jobs:
             rid: osx-x64
             artifact_name: lab1-macOS.zip
             project: UI/UI.csproj Т
-
     runs-on: ${{ matrix.os }}
-
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
-
     - name: Setup .NET
       uses: actions/setup-dotnet@v4
       with:
         dotnet-version: '9.0.x' 
-
     - name: Restore dependencies
       run: dotnet restore
-
     - name: Build and Publish
       run: dotnet publish ${{ matrix.project }} -c Release -r ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -o publish_output
-
     - name: Rename artifacts (Windows)
       if: matrix.os == 'windows-latest'
       run: mv publish_output/*.exe publish_output/${{ matrix.artifact_name }}
-      
     - name: Zip artifacts (macOS)
       if: matrix.os == 'macos-latest'
       run: cd publish_output && zip -r ../${{ matrix.artifact_name }} ./* && cd ..
-
     - name: Upload Artifact
       uses: actions/upload-artifact@v4
       with:
@@ -54,7 +46,6 @@ jobs:
         path: |
           publish_output/${{ matrix.artifact_name }}
           publish_output/${{ matrix.artifact_name }}.zip
-
   release:
     needs: build
     runs-on: ubuntu-latest
@@ -64,7 +55,6 @@ jobs:
       uses: actions/download-artifact@v4
       with:
         path: artifacts
-
     - name: Create Release
       uses: softprops/action-gh-release@v1
       with:
