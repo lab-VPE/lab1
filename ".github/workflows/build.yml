@@ -1,11 +1,9 @@
 name: Build and Release
-
 on:
   push:
     tags:
-      - 'v*' # Запускать сборку, когда ты создаешь тег (например, v1.0)
-  workflow_dispatch: # Позволяет запускать сборку вручную кнопкой
-
+      - 'v*' 
+  workflow_dispatch: 
 jobs:
   build:
     strategy:
@@ -14,15 +12,15 @@ jobs:
           - os: windows-latest
             rid: win-x64
             artifact_name: lab1-Windows.exe
-            project: UI/UI.csproj # <--- ПРОВЕРЬ ИМЯ ФАЙЛА ТУТ
+            project: UI/UI.csproj 
           - os: ubuntu-latest
             rid: linux-x64
             artifact_name: lab1-Linux
-            project: UI/UI.csproj # <--- ПРОВЕРЬ ИМЯ ФАЙЛА ТУТ
+            project: UI/UI.csproj 
           - os: macos-latest
             rid: osx-x64
             artifact_name: lab1-macOS.zip
-            project: UI/UI.csproj # <--- ПРОВЕРЬ ИМЯ ФАЙЛА ТУТ
+            project: UI/UI.csproj Т
 
     runs-on: ${{ matrix.os }}
 
@@ -33,7 +31,7 @@ jobs:
     - name: Setup .NET
       uses: actions/setup-dotnet@v4
       with:
-        dotnet-version: '9.0.x' # Убедись, что у тебя .NET 9 (если 8, напиши '8.0.x')
+        dotnet-version: '9.0.x' 
 
     - name: Restore dependencies
       run: dotnet restore
